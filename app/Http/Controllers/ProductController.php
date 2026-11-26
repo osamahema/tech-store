@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Product;
 
 class ProductController extends Controller
 {
@@ -57,7 +58,7 @@ class ProductController extends Controller
         return view('edit-product', compact('product'));
     }
 
-    // Update product
+    // Update product using Eloquent
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -66,24 +67,23 @@ class ProductController extends Controller
             'category' => 'required'
         ]);
 
-        DB::table('products')
-            ->where('id', $id)
-            ->update([
-                'name' => $request->name,
-                'price' => $request->price,
-                'category' => $request->category,
-                'updated_at' => now()
-            ]);
+        $product = Product::findOrFail($id);
+
+        $product->name = $request->name;
+        $product->price = $request->price;
+        $product->category = $request->category;
+
+        $product->save();
 
         return redirect('/products');
     }
 
-    // Delete product
+    // Delete product using Eloquent
     public function destroy($id)
     {
-        DB::table('products')
-            ->where('id', $id)
-            ->delete();
+        $product = Product::findOrFail($id);
+
+        $product->delete();
 
         return redirect('/products');
     }

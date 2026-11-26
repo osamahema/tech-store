@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use App\Models\User;
 
 class UserController extends Controller
 {
@@ -55,16 +56,10 @@ class UserController extends Controller
         return view('edit-user', compact('user'));
     }
 
-    // Update user
+    // Update user using Eloquent
     public function update(Request $request, $id)
     {
-        $user = DB::table('users')
-            ->where('id', $id)
-            ->first();
-
-        if (!$user) {
-            abort(404);
-        }
+        $user = User::findOrFail($id);
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -77,29 +72,24 @@ class UserController extends Controller
             'password' => 'nullable|string|min:8'
         ]);
 
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'updated_at' => now()
-        ];
+        $user->name = $request->name;
+        $user->email = $request->email;
 
         if ($request->filled('password')) {
-            $data['password'] = Hash::make($request->password);
+            $user->password = Hash::make($request->password);
         }
 
-        DB::table('users')
-            ->where('id', $id)
-            ->update($data);
+        $user->save();
 
         return redirect('/users');
     }
 
-    // Delete user
+    // Delete user using Eloquent
     public function destroy($id)
     {
-        DB::table('users')
-            ->where('id', $id)
-            ->delete();
+        $user = User::findOrFail($id);
+
+        $user->delete();
 
         return redirect('/users');
     }
